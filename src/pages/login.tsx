@@ -11,7 +11,6 @@ export default function Login() {
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  // Si ya hay sesión, ir directo al dashboard que corresponde al rol
   if (!cargandoSesion && perfil) {
     return <Navigate to={rutaInicio(perfil.rolApp)} replace />
   }
