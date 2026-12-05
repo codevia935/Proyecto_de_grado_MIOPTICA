@@ -1,24 +1,37 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Navigate } from 'react-router-dom'
+import { useAuth } from '../context/authContext'
+import { rutaInicio } from '../lib/roles'
 
 export default function Login() {
+  const { perfil, cargando: cargandoSesion, login } = useAuth()
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  const enviar = (e: React.FormEvent) => {
+  // Si ya hay sesión, ir directo al dashboard que corresponde al rol
+  if (!cargandoSesion && perfil) {
+    return <Navigate to={rutaInicio(perfil.rolApp)} replace />
+  }
+
+  const enviar = async (e: FormEvent) => {
     e.preventDefault()
-    if (!email || !pass) {
+    if (!email.trim() || !pass.trim()) {
       setError('Completa todos los campos')
       return
     }
-    setError('')
     setCargando(true)
-    // Por ahora solo simulamos; en la etapa 2 se conecta a Supabase
-    setTimeout(() => {
+    setError('')
+    try {
+      await login(email.trim(), pass.trim())
+      // al cambiar el perfil, el <Navigate> de arriba redirige según el rol
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al iniciar sesión')
+    } finally {
       setCargando(false)
-      setError('Aún sin conexión a Supabase')
-    }, 800)
+    }
   }
 
   return (
@@ -66,7 +79,7 @@ export default function Login() {
             {cargando ? 'Verificando...' : 'ENTRAR'}
           </button>
 
-          <p className="text-red-700 text-sm text-center h-5">
+          <p className="text-red-700 text-sm text-center min-h-5">
             {error && `⚠ ${error}`}
           </p>
         </form>
